@@ -1,18 +1,24 @@
-# PlayGround
+# Public Nuisance
 
-<!-- omgithub:readme:start -->
-## 🚀 Build, play, and remix with OMGithub
+A cheerful little 3D plaza game about making a harmless scene and collecting silly reactions from the locals.
 
-**Created using [OMGithub.com](https://go.ondev.store/).**
+## Play
 
-[![OMGithub](https://img.shields.io/badge/OMGithub-Open%20project-orange?style=for-the-badge)](https://go.ondev.store/s2023012-gif/PlayGround)
-[![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&style=for-the-badge)](https://github.com/s2023012-gif/PlayGround)
+Open `index.html` in a modern browser (internet access is needed for the Three.js CDN module). Or serve this folder locally:
 
-- 🎮 [Open the project](https://go.ondev.store/s2023012-gif/PlayGround).
-- ✨ [Remix this project](https://go.ondev.store/s2023012-gif/PlayGround?remix=1).
-- 💻 [Explore the source](https://github.com/s2023012-gif/PlayGround).
-- 🛠️ [Check build runs](https://github.com/s2023012-gif/PlayGround/actions).
-- 🐛 [Report an issue](https://github.com/s2023012-gif/PlayGround/issues).
-- 👤 [Explore the creator's projects](https://go.ondev.store/s2023012-gif).
-- 🌍 [Create with OMGithub](https://go.ondev.store/).
-<!-- omgithub:readme:end -->
+```sh
+python3 -m http.server 3002
+```
+
+Then visit [http://localhost:3002](http://localhost:3002).
+
+- **WASD / arrow keys** — wander around the plaza
+- **1–4** — dance, air horn, model pose, or spin
+- **Touch screens** — use the on-screen arrows and act buttons
+- Perform near people to earn reactions; chain acts for a streak. Try to get five reactions!
+
+Three.js scenery and characters are generated from simple shapes in the browser; no model downloads or build step required.
+
+---
+
+Created using [OMGithub.com](https://go.ondev.store/).
