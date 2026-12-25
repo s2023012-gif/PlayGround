@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Civic Mischief — Tiny Trouble, Big Reactions</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--ink:#172425;--cream:#f3f0e5;--mint:#b8f078;--orange:#ff7956;--muted:#75817d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7e5df;color:var(--ink);font-family:'Space Grotesk',sans-serif}canvas{display:block;touch-action:none}#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;padding:22px;display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.brand,.panel,.bottom{background:rgba(248,247,239,.91);border:1px solid rgba(23,36,37,.11);box-shadow:0 12px 40px #223a3520;backdrop-filter:blur(12px);border-radius:16px}.brand{padding:14px 18px;min-width:210px}.eyebrow,.label{font:500 10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}h1{font-size:21px;line-height:1;margin:7px 0 0;letter-spacing:-.06em}.brand em{font-style:normal;color:#e26444}.stats{display:flex;gap:9px}.panel{padding:11px 15px;min-width:108px}.statval{font-weight:700;font-size:20px;letter-spacing:-.04em;margin-top:3px}.meter{height:6px;border-radius:8px;background:#dce1d8;margin-top:7px;overflow:hidden}.meter i{height:100%;width:0;display:block;background:var(--orange);transition:width .25s}.right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.venue-chip{background:#172425;color:#f4f3e8;border-radius:99px;padding:10px 15px;font:500 10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.12em}.bottom{align-self:center;display:flex;align-items:center;gap:14px;padding:10px 16px;max-width:min(800px,95vw);pointer-events:auto}.objective{min-width:190px}.objective strong{display:block;font-size:13px;margin-top:3px}.hint{border-left:1px solid #d5dad0;padding-left:14px;font-size:12px;color:#586462;line-height:1.45}.key{display:inline-grid;place-items:center;background:#fff;border:1px solid #d1d8ce;border-radius:5px;padding:2px 6px;font:11px 'DM Mono',monospace;color:#263333;box-shadow:0 2px 0 #d5d9d1;margin:0 2px}.action{font-weight:700;color:#e16446}.toast{position:fixed;top:104px;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.3s;background:#172425;color:#f6f2e7;padding:11px 17px;border-radius:999px;font-size:13px;pointer-events:none;box-shadow:0 8px 26px #162b2844;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}.start{position:fixed;inset:0;background:linear-gradient(120deg,#102723dd,#172e2acb);display:grid;place-items:center;z-index:5;transition:opacity .35s}.start.hidden{opacity:0;pointer-events:none}.card{width:min(540px,92vw);padding:30px;background:#f3f0e5;border-radius:22px;box-shadow:0 30px 100px #06120f70}.card .eyebrow{color:#68816e}.card h2{font-size:clamp(34px,7vw,54px);line-height:.96;letter-spacing:-.08em;margin:12px 0}.card p{color:#596763;line-height:1.55;font-size:14px;max-width:440px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}.chips span{padding:7px 10px;border-radius:99px;background:#e4e9dc;font:10px 'DM Mono',monospace}.play{border:0;border-radius:9px;background:#b8f078;color:#172425;padding:13px 20px;font:700 14px 'Space Grotesk';cursor:pointer}.play:hover{background:#a5e55d}.mobile{display:none}@media(max-width:700px){#hud{padding:12px}.brand{padding:10px 12px;min-width:auto}.brand h1{font-size:17px}.stats{gap:5px}.panel{padding:8px 10px;min-width:76px}.label{font-size:8px}.statval{font-size:17px}.venue-chip{padding:8px 10px;font-size:9px}.bottom{gap:8px;padding:9px 11px}.objective{min-width:125px}.hint{font-size:10px;padding-left:9px}.mobile{position:fixed;display:block;bottom:92px;pointer-events:auto}.pad{left:18px;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px}.pad button,.interact{background:#f8f7efdf;border:1px solid #33474333;border-radius:10px;color:#17302a;font-size:18px;touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.pad button:nth-child(5){grid-column:2;grid-row:3}.interact{right:18px;width:62px;height:62px;font:700 11px 'DM Mono',monospace;background:#b8f078}.toast{top:90px;font-size:11px}.objective .label{font-size:8px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="brand"><div class="eyebrow">a tiny trouble simulator</div><h1>CIVIC <em>MISCHIEF</em></h1></div>
+  <div class="stats">
+   <div class="panel"><div class="label">mischief</div><div class="statval"><span id="score">000</span><small style="font-size:11px;color:#74817c"> pts</small></div></div>
+   <div class="panel"><div class="label">public patience</div><div class="statval"><span id="patience">100</span><small style="font-size:11px;color:#74817c">%</small></div><div class="meter"><i id="meter"></i></div></div>
+  </div>
+  <div class="right"><div class="venue-chip" id="venue">01 / THE STATION</div><div class="panel" style="min-width:auto;text-align:right"><div class="label">time left</div><div class="statval" id="clock">1:30</div></div></div>
+ </div>
+ <div class="bottom">
+   <div class="objective"><div class="label">your tiny agenda</div><strong id="objective">Find something to mildly inconvenience.</strong></div>
+   <div class="hint"><span class="key">WASD</span> move &nbsp; <span class="key">E</span> meddle nearby &nbsp; <span class="key">Q</span> change place<br><span class="action" id="nearby">Wander over to a suspiciously useful object.</span></div>
+ </div>
+</div>
+<div id="toast" class="toast"></div>
+<div class="mobile pad"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="stop">·</button><button data-dir="right">→</button><button data-dir="down">↓</button></div><button class="mobile interact" id="touchAct">MEDDLE</button>
+<div class="start" id="start"><div class="card"><div class="eyebrow">low stakes • high silliness</div><h2>A little chaos<br>in everyday places.</h2><p>You're a harmless agent of inconvenience. Nudge the routine, confuse the queue, and leave the public mildly exasperated. No one gets hurt — just a few schedules, signs, and egos.</p><div class="chips"><span>01 — GRAND CENTRAL-ISH</span><span>02 — THE LITTLE BISTRO</span><span>90 SECOND SHIFT</span></div><button class="play" id="play">START YOUR SHIFT →</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.8)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1; mount.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#c6d9d2'); scene.fog=new THREE.Fog('#c6d9d2',30,72);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100); camera.position.set(13,17,18);
+scene.add(new THREE.HemisphereLight('#f0fff2','#7d8270',2.2)); const sun=new THREE.DirectionalLight('#fff0d3',3.3); sun.position.set(-7,15,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-22; sun.shadow.camera.right=22; sun.shadow.camera.top=22; sun.shadow.camera.bottom=-22; scene.add(sun);
+const mats={floor:mat('#d6d3c3'),edge:mat('#526c61'),green:mat('#6a9471'),cream:mat('#f2e7cb'),red:mat('#ee7859'),blue:mat('#6588a0'),dark:mat('#293c39'),wood:mat('#a9774d'),yellow:mat('#e6bb58'),glass:mat('#a7d7d0',.45),white:mat('#f7f4e9'),pink:mat('#d89187'),purple:mat('#8b7799'),metal:mat('#7f9490')};
+function mat(color,roughness=.85,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function box(parent,x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ball(parent,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+let world=new THREE.Group(); scene.add(world); let player,playerPos=new THREE.Vector3(0,0,4),targetMove=new THREE.Vector2(),keys={},nearProp=null,props=[],people=[],decor=[];let venue=0,score=0,patience=100,timeLeft=90,started=false,ended=false,toastTimer=0,actCooldown=0;
+const venueData=[
+ {name:'01 / THE STATION',floor:'#d6d3c3',walls:'#c9d4c2',props:[
+  {name:'Departure board',x:-5,z:-2,kind:'board',action:'Scramble the departure board',desc:'A very confident announcement. About the wrong platform.',pts:18,pat:8},
+  {name:'Queue stanchions',x:3,z:-2,kind:'queue',action:'Re-route the queue',desc:'Everyone is now waiting in a neat, baffling spiral.',pts:15,pat:7},
+  {name:'Lost umbrella',x:6,z:3,kind:'umbrella',action:'Relocate the lost umbrella',desc:'It has been moved somewhere technically obvious.',pts:12,pat:5},
+  {name:'Bench',x:-4,z:4,kind:'bench',action:'Claim the whole bench',desc:'Your invisible backpack needs all three seats.',pts:14,pat:7},
+  {name:'Ticket kiosk',x:0,z:-5,kind:'kiosk',action:'Change the kiosk language',desc:'The kiosk is now politely confusing.',pts:20,pat:9},
+  {name:'Platform bell',x:8,z:-4,kind:'bell',action:'Ring the platform bell',desc:'A tiny chime. An enormous collective sigh.',pts:16,pat:8}]},
+ {name:'02 / THE LITTLE BISTRO',floor:'#cfceb8',walls:'#d7d0bc',props:[
+  {name:'Specials chalkboard',x:-6,z:-3,kind:'board',action:'Edit the specials board',desc:'Soup of the day: a very vague mystery.',pts:18,pat:8},
+  {name:'Reserved table',x:3,z:-4,kind:'table',action:'Rearrange the place cards',desc:'The seating plan now has a plot twist.',pts:16,pat:7},
+  {name:'Napkin dispenser',x:-4,z:4,kind:'kiosk',action:'Fold one hundred napkins',desc:'A precise, unnecessarily tall napkin sculpture.',pts:14,pat:6},
+  {name:'Order bell',x:6,z:3,kind:'bell',action:'Tap the order bell',desc:'Ding! The staff look over. Nobody knows why.',pts:15,pat:7},
+  {name:'Condiment caddy',x:0,z:0,kind:'queue',action:'Reorganize the condiments',desc:'Alphabetical, but by bottle height. Naturally.',pts:12,pat:5},
+  {name:'Menu stand',x:7,z:-4,kind:'board',action:'Turn the menu upside down',desc:'The menu has entered its avant-garde era.',pts:17,pat:8}]}
+];
+let propMeshes=[];
+function clearWorld(){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose()});world=new THREE.Group();scene.add(world);props=[];people=[];decor=[];propMeshes=[]}
+function makeHuman(parent,x,z,color,scale=1){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);let shirt=mat(color),skin=mat('#dba981'),pants=mat('#3f5655');cylinder(g,0,.4,0,.23*scale,.28*scale,.7*scale,shirt);ball(g,0,1.22*scale,0,.23*scale,skin);ball(g,-.08*scale,1.29*scale,.18*scale,.065*scale,mat('#fff'));ball(g,-.08*scale,1.29*scale,.235*scale,.03*scale,mat('#263633'));ball(g,.08*scale,1.29*scale,.18*scale,.065*scale,mat('#fff'));ball(g,.08*scale,1.29*scale,.235*scale,.03*scale,mat('#263633'));cylinder(g,-.12*scale,.04,0,.1*scale,.12*scale,.42*scale,pants);cylinder(g,.12*scale,.04,0,.1*scale,.12*scale,.42*scale,pants);g.userData={home:new THREE.Vector3(x,0,z),phase:Math.random()*6,pace:.35+Math.random()*.35,react:0};return g}
+function makeProp(p,index){const g=new THREE.Group();g.position.set(p.x,0,p.z);world.add(g);const wood=mats.wood,cream=mats.cream,dark=mats.dark;switch(p.kind){
+ case'board':box(g,-.5,.4,0,1,.95,.15,mats.dark);box(g,-.42,.58,.09,.84,.59,.03,mats.yellow);for(let i=0;i<4;i++)box(g,-.3,.68+i*.1,.12,.48+Math.random()*.22,.025,.02,mats.red);cylinder(g,-.32,0,0,.045,.06,.5,wood);cylinder(g,.32,0,0,.045,.06,.5,wood);break;
+ case'queue':for(let i=0;i<4;i++){let x=(i%2)*.65-.3,z=Math.floor(i/2)*.6-.3;cylinder(g,x,0,z,.07,.08,.72,mats.metal);ball(g,x,.73,z,.09,mats.yellow)}box(g,-.02,.58,-.3,.04,.035,1.15,mats.red);box(g,-.02,.58,.3,.04,.035,1.15,mats.red);break;
+ case'umbrella':cylinder(g,0,0,0,.035,.035,.9,mats.dark);const canopy=new THREE.Mesh(new THREE.ConeGeometry(.42,.3,12),mats.red);canopy.position.y=1.02;g.add(canopy);cylinder(g,.12,0,0,.025,.025,.35,mats.wood);break;
+ case'bench':box(g,0,.45,0,1.8,.16,.52,wood);for(let x of[-.72,.72]){box(g,x,.05,0,.12,.42,.42,mats.dark);box(g,x,.55,-.23,.12,.72,.12,wood)}break;
+ case'kiosk':box(g,0,.1,0,.85,1.3,.65,mats.blue);box(g,0,.85,.34,.62,.48,.04,mats.glass);box(g,0,.32,.34,.4,.14,.04,mats.dark);box(g,0,1.43,0,.92,.08,.72,mats.red);break;
+ case'bell':cylinder(g,0,.05,0,.3,.36,.15,wood);cylinder(g,0,.21,0,.17,.22,.15,mats.yellow);ball(g,0,.43,0,.08,mats.red);break;
+ case'table':cylinder(g,0,.54,0,.67,.67,.12,wood);cylinder(g,0,0,0,.09,.11,.52,mats.dark);for(let a=0;a<4;a++){let angle=a*Math.PI/2;box(g,Math.cos(angle)*.72,.07,Math.sin(angle)*.72,.36,.55,.36,mats.green,angle)}break;
+ }
+ const marker=new THREE.Mesh(new THREE.RingGeometry(.65,.82,32),new THREE.MeshBasicMaterial({color:'#fff18b',transparent:true,opacity:.8,side:THREE.DoubleSide}));marker.rotation.x=-Math.PI/2;marker.position.y=.025;marker.visible=false;g.add(marker);
+ g.userData={data:p,marker,index,used:false,baseY:0};props.push(g);return g
+}
+function buildVenue(){clearWorld();let v=venueData[venue];scene.background.set(venue===0?'#c6d9d2':'#dfd2bd');scene.fog.color.set(venue===0?'#c6d9d2':'#dfd2bd');
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(23,.35,17),mat(v.floor));floor.position.set(0,-.2,0);floor.receiveShadow=true;world.add(floor);
+ // chunky edges and striped tile accents give the small world its toy-like diorama feel
+ box(world,0,-.2,-8.25,23,.5,.5,mats.edge);box(world,0,-.2,8.25,23,.5,.5,mats.edge);box(world,-11.25,-.2,0,.5,.5,16,mats.edge);box(world,11.25,-.2,0,.5,.5,16,mats.edge);
+ for(let x=-9;x<=9;x+=3){box(world,x,0,-7.7,.035,.01,15,mat(venue===0?'#c3c0af':'#c3bda9'));}
+ // back wall, architecture and scene-specific hero props
+ box(world,0,0,-8,22,3,.25,mat(v.walls));
+ for(let x=-9;x<=9;x+=3){box(world,x,2.95,-7.95,2.8,.09,.38,mats.green)}
+ if(venue===0){
+  // teal commuter train along the platform
+  box(world,-2,.15,-6.25,12,2.55,2.1,mats.green);box(world,-2,2.72,-6.25,12,.18,2.2,mats.cream);
+  for(let i=0;i<5;i++){box(world,-6.7+i*2.35,.8,-5.15,1.55,1.15,.06,mats.glass);box(world,-6.7+i*2.35,.8,-5.09,.035,1.15,.03,mats.cream)}
+  box(world,-7,.14,-5.12,.8,.36,.15,mats.red);box(world,3,.14,-5.12,.8,.36,.15,mats.red);
+  box(world,8,1.15,-7.8,3.8,2.25,.25,mats.dark);box(world,8,1.15,-7.62,3.48,1.82,.05,mats.blue);box(world,8,2.32,-7.56,2.5,.19,.04,mats.yellow);
+  for(let z of[-5,4]){box(world,-9,.45,z,1.5,.12,.58,mats.wood);for(let x of[-9.5,-8.5])box(world,x,.1,z,.1,.38,.12,mats.dark)}
+ }else{
+  // warm bistro interior, counter and striped canopy
+  box(world,-7,0,-5.6,6.8,1.8,2.3,mats.wood);box(world,-7,1.8,-5.6,7.1,.18,2.6,mats.cream);
+  box(world,-7,1.15,-4.42,6.5,1.15,.12,mats.red);
+  for(let x=-10;x<=-4;x+=1.2)box(world,x,2.45,-6.3,1,.65,.16,(Math.floor(x)%2===0)?mats.red:mats.cream);
+  for(let x=-9;x<=9;x+=4){box(world,x,1.5,-7.82,2.1,1.3,.12,mats.glass);box(world,x,1.5,-7.72,.1,1.35,.06,mats.wood)}
+  for(let z of[-1,5]){cylinder(world,9,0,z,.46,.55,1.3,mats.green);ball(world,9,1.7,z,.72,mats.green);ball(world,8.6,1.1,z,.45,mats.green);ball(world,9.4,1.25,z,.48,mats.green)}
+ }
+ // exit signs, lights and decorative bulbs
+ for(let x of[-8,-2,4,9]){cylinder(world,x,3,-7.45,.09,.11,.08,mats.yellow);let lamp=new THREE.PointLight('#ffe3a3',.28,7);lamp.position.set(x,2.7,-6.8);world.add(lamp)}
+ venueData[venue].props.forEach((p,i)=>makeProp(p,i));
+ // neighbors wander around the public space, then visibly grumble at nearby shenanigans
+ let colors=venue===0?['#cb795d','#728ca2','#d3ac59','#ac7a8a','#67927b','#d28a55','#829174']:['#c5755c','#6f829e','#d1a353','#9a7193','#708f72','#cb895e','#88966c'];
+ for(let i=0;i<8;i++){let x=-8+(i*2.31)%16,z=-3.5+((i*3.13)%8);if(Math.abs(x)<1.5&&Math.abs(z-4)<1.3){z+=2}let g=makeHuman(world,x,z,colors[i%colors.length],.85+Math.random()*.2);g.userData.phase=i*1.7;people.push(g)}
+ player=makeHuman(world,0,4,'#e56e4d',1.12);player.children[0].material=mats.red;playerPos.set(0,0,4);player.position.copy(playerPos);
+ document.querySelector('#venue').textContent=v.name;document.querySelector('#objective').textContent=`Mildly inconvenience ${Math.max(0,3-(window.acts||0))} more people.`;
+}
+function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('show');toastTimer=2.3}
+function doAction(){if(!nearProp||actCooldown>0||ended)return;const d=nearProp.userData.data;actCooldown=.65;score+=d.pts;patience=Math.max(0,patience-d.pat);window.acts=(window.acts||0)+1;document.querySelector('#score').textContent=String(score).padStart(3,'0');document.querySelector('#patience').textContent=patience;document.querySelector('#meter').style.width=(100-patience)+'%';document.querySelector('#objective').textContent=`Mildly inconvenience ${Math.max(0,3-window.acts)} more people.`;
+ nearProp.userData.used=true;nearProp.userData.marker.material.color.set('#ff7956');let p=nearProp.userData.data;
+ if(p.kind==='board'){nearProp.rotation.y+=.12;nearProp.children[0].material=mats.red}else if(p.kind==='queue'){nearProp.rotation.y+=.75}else if(p.kind==='umbrella'){nearProp.position.x+=.6;nearProp.rotation.z=.55}else if(p.kind==='bench'){nearProp.rotation.y+=.35}else if(p.kind==='kiosk'){nearProp.rotation.y+=Math.PI/2}else if(p.kind==='bell'){nearProp.children[2].position.y=.3;setTimeout(()=>{if(nearProp){}},240)}else{nearProp.rotation.y+=.6}
+ people.forEach((n,i)=>{n.userData.react=2.6+Math.random()*1.7;n.userData.phase+=Math.PI});toast(`${p.action}!  +${p.pts} mischief`);if(window.acts===3)toast('Three tiny troubles! Keep the shift going.');if(patience<=0)toast('Public patience: officially paper-thin.');
+}
+function switchVenue(){if(ended)return;venue=1-venue;buildVenue();toast(`Welcome to ${venueData[venue].name.split('/ ')[1].toLowerCase()}.`)}
+function startGame(){document.querySelector('#start').classList.add('hidden');if(!started){started=true;buildVenue();requestAnimationFrame(loop)}}
+document.querySelector('#play').addEventListener('click',startGame);
+function endGame(){ended=true;document.querySelector('#start').classList.remove('hidden');document.querySelector('.card').innerHTML=`<div class="eyebrow">shift complete • public still mostly okay</div><h2>That's a wrap,<br>little troublemaker.</h2><p>You scored <b>${score} mischief points</b> and caused ${window.acts||0} delightfully low-stakes disruptions. The community will recover after a snack break.</p><div class="chips"><span>FINAL PATIENCE ${patience}%</span><span>${venueData[venue].name}</span></div><button class="play" id="play">ANOTHER SHIFT →</button>`;document.querySelector('#play').onclick=()=>{score=0;patience=100;timeLeft=90;window.acts=0;ended=false;document.querySelector('#score').textContent='000';document.querySelector('#patience').textContent='100';document.querySelector('#meter').style.width='0%';document.querySelector('.card').innerHTML=`<div class="eyebrow">low stakes • high silliness</div><h2>A little chaos<br>in everyday places.</h2><p>You're a harmless agent of inconvenience. Nudge the routine, confuse the queue, and leave the public mildly exasperated. No one gets hurt — just a few schedules, signs, and egos.</p><div class="chips"><span>01 — GRAND CENTRAL-ISH</span><span>02 — THE LITTLE BISTRO</span><span>90 SECOND SHIFT</span></div><button class="play" id="play">START YOUR SHIFT →</button>`;document.querySelector('#play').onclick=()=>{document.querySelector('#start').classList.add('hidden');buildVenue();lastTime=performance.now();requestAnimationFrame(loop)};document.querySelector('#start').classList.add('hidden');buildVenue();lastTime=performance.now();requestAnimationFrame(loop)}}
+let lastTime=performance.now();
+function inputVec(){let x=0,z=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)z--;if(keys.KeyS||keys.ArrowDown)z++;const l=Math.hypot(x,z)||1;return new THREE.Vector2(x/l,z/l)}
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')doAction();if(e.code==='KeyQ'&&!e.repeat)switchVenue();if(e.code==='Enter'&&!started)startGame()});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>keys={});
+document.querySelector('#touchAct').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});document.querySelectorAll('.pad button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const d=b.dataset.dir;if(d==='up')keys.KeyW=true;if(d==='down')keys.KeyS=true;if(d==='left')keys.KeyA=true;if(d==='right')keys.KeyD=true});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{keys={}})});
+function loop(now){if(!started||ended)return;const dt=Math.min(.045,(now-lastTime)/1000);lastTime=now;actCooldown=Math.max(0,actCooldown-dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.querySelector('#toast').classList.remove('show')}
+ timeLeft-=dt;if(timeLeft<=0){timeLeft=0;document.querySelector('#clock').textContent='0:00';endGame();return}let sec=Math.ceil(timeLeft);document.querySelector('#clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+ const iv=inputVec();targetMove.copy(iv);playerPos.x=THREE.MathUtils.clamp(playerPos.x+iv.x*4.25*dt,-10,10);playerPos.z=THREE.MathUtils.clamp(playerPos.z+iv.y*4.25*dt,-6.9,6.8);player.position.set(playerPos.x,0,playerPos.z);if(iv.lengthSq()>.01)player.rotation.y=Math.atan2(iv.x,iv.y);
+ // The crowd drifts along their own tiny routines, until something mildly ridiculous happens.
+ people.forEach((n,i)=>{const u=n.userData;u.phase+=dt*u.pace;let hx=u.home.x+Math.sin(u.phase*.6)*.8,hz=u.home.z+Math.cos(u.phase*.7)*.55;if(u.react>0){u.react-=dt;let away=new THREE.Vector3(n.position.x-playerPos.x,0,n.position.z-playerPos.z);if(away.length()<3)away.normalize().multiplyScalar(dt*.65);n.position.x+=away.x;n.position.z+=away.z;n.rotation.y=Math.sin(now*.008+i)*.18}else{n.position.x+=(hx-n.position.x)*dt*.6;n.position.z+=(hz-n.position.z)*dt*.6;n.rotation.y=Math.sin(u.phase)*.08}n.position.y=Math.abs(Math.sin(u.phase*3))*.025});
+ nearProp=null;let best=1.85;props.forEach(p=>{let dist=Math.hypot(p.position.x-playerPos.x,p.position.z-playerPos.z);p.userData.marker.visible=dist<best+1.4;if(dist<best){best=dist;nearProp=p}});document.querySelector('#nearby').textContent=nearProp?`${nearProp.userData.data.name} — press E to ${nearProp.userData.data.action.toLowerCase()}.`:'Wander over to a suspiciously useful object.';if(nearProp)nearProp.userData.marker.material.opacity=.65+Math.sin(now*.006)*.25;
+ const desired=new THREE.Vector3(playerPos.x+12,playerPos.y+14,playerPos.z+14);camera.position.lerp(desired,1-Math.pow(.002,dt));camera.lookAt(playerPos.x,1.1,playerPos.z-1.2);renderer.render(scene,camera);requestAnimationFrame(loop)}
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
+</script>
+</body>
+</html>
