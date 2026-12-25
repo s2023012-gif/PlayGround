@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#08111f" />
+    <meta name="description" content="Tidewatch — a first-person scenic exploration game. Walk a cliffside fortress above the endless sea, wake its five wardfires, and watch the sky turn from morning to night." />
+    <title>Tidewatch — A Cliffside Fortress Above the Sea</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308111f'/%3E%3Cpath d='M27 46 30 24h4l3 22M25 46h14M29.5 31h5M32 16c2.6 2 3 4.2 1.8 5.6-.9 1-2.5 1-3.3 0-1.3-1.5-.8-3.7 1.5-5.6Z' fill='none' stroke='%23e8b86d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-C92dPHZU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-0TO6Lcu5.css">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="First-person view of Tidewatch, a stone fortress on a grassy sea cliff"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hud is-hidden">
+      <header class="brand" aria-label="Tidewatch">
+        <span class="brand__crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="32" r="29" opacity=".5" />
+            <path d="M32 9v5M21 12.5l2.6 4.2M43 12.5l-2.6 4.2" opacity=".75" />
+            <path d="M27 45 29.6 26h4.8L37 45Z" />
+            <path d="M28.6 35.5h6.8M29.2 30.2h5.6" opacity=".8" />
+            <path d="M28.2 26h7.6M30 22.2h4M32 18.6v3.4" />
+            <path d="M24.5 45h15" />
+            <path d="M11 51.5c4-2.4 8-2.4 12 0s8 2.4 12 0 8-2.4 12 0 7 2.2 10 0" opacity=".7" />
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Tidewatch</span>
+          <span class="brand__sub" id="brand-sub">The Cliffside Wardfires</span>
+        </span>
+      </header>
+
+      <div id="compass" class="compass" aria-hidden="true">
+        <div id="compass-track" class="compass__track"></div>
+        <span class="compass__needle"></span>
+      </div>
+
+      <div class="top-right">
+        <div class="clock-chip" title="Local time and weather">
+          <span id="clock-icon" class="clock-chip__icon"></span>
+          <span class="clock-chip__text">
+            <span class="clock-chip__time" id="clock-time">17:18</span>
+            <span class="clock-chip__label" id="clock-label">Afternoon · Clear</span>
+          </span>
+        </div>
+        <button id="btn-sky" class="icon-btn top-right__sky" type="button" aria-label="Open sky controls" aria-expanded="false" title="Sky controls"></button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound (M)"></button>
+        <button id="btn-help" class="icon-btn" type="button" aria-label="Open field guide" title="Field guide (H)"></button>
+      </div>
+
+      <aside id="journal" class="journal" aria-label="Field journal">
+        <button id="journal-toggle" class="journal__toggle" type="button" aria-expanded="true" aria-controls="journal-body">
+          <span class="journal__heading">
+            <span class="eyebrow">Field Journal</span>
+            <span class="journal__summary" id="journal-title">Five wardfires have gone dark</span>
+          </span>
+          <span class="journal__chev" id="journal-chev" aria-hidden="true"></span>
+        </button>
+        <div class="journal__body" id="journal-body">
+          <div class="journal__section-head">
+            <span>Wardfires</span>
+            <span id="ward-count" class="journal__count">0 / 5</span>
+          </div>
+          <ul id="ward-list" class="ward-list"></ul>
+          <div class="journal__section-head journal__section-head--second">
+            <span>Landmarks</span>
+            <span id="land-count" class="journal__count">0 / 8</span>
+          </div>
+          <ul id="land-list" class="land-list"></ul>
+        </div>
+      </aside>
+
+      <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+      <button id="prompt" class="prompt" type="button" aria-label="Interact">
+        <span class="prompt__key"><kbd>E</kbd></span>
+        <span class="prompt__text" id="prompt-text">Kindle the wardfire</span>
+      </button>
+
+      <div class="hints" aria-hidden="true">
+        <span><kbd>WASD</kbd> Walk</span>
+        <span><kbd>Mouse</kbd> Look</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>E</kbd> Kindle</span>
+        <span><kbd>H</kbd> Guide</span>
+      </div>
+
+      <section id="sky-panel" class="sky-panel" aria-label="Time and weather controls">
+        <div class="sky-panel__head">
+          <div>
+            <p class="eyebrow">The Heavens</p>
+            <h2 class="sky-panel__title">Light &amp; weather</h2>
+          </div>
+          <button id="btn-sky-close" class="icon-btn icon-btn--small sky-panel__close" type="button" aria-label="Close sky controls"></button>
+        </div>
+        <div class="sky-panel__body">
+          <div class="control-row">
+            <span class="control-row__label">Hour</span>
+            <div id="time-chips" class="chips chips--time" role="group" aria-label="Time of day"></div>
+          </div>
+          <div class="control-row">
+            <span class="control-row__label">Weather</span>
+            <div id="weather-chips" class="chips chips--weather" role="group" aria-label="Weather"></div>
+          </div>
+          <div class="sky-panel__foot">
+            <button id="btn-cycle" class="cycle-toggle" type="button" aria-pressed="false">
+              <span class="cycle-toggle__dot" aria-hidden="true"></span>
+              <span>Auto sky cycle</span>
+            </button>
+            <span id="sky-readout" class="sky-readout">Light breeze · Gentle swell</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="mobile-controls" id="mobile-controls" aria-hidden="true">
+        <div id="joystick" class="joystick">
+          <span id="joystick-knob" class="joystick__knob"></span>
+        </div>
+        <button id="btn-jump" class="jump-btn" type="button" aria-label="Jump">Jump</button>
+      </div>
+    </div>
+
+    <div id="reticle" class="reticle is-hidden" aria-hidden="true"></div>
+
+    <!-- Loading -->
+    <div id="loading" class="overlay overlay--solid loading" role="status" aria-live="polite">
+      <div class="loading__inner">
+        <div class="loading__crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="32" r="30" opacity=".5" />
+            <path d="M32 9v5M21 12.5l2.6 4.2M43 12.5l-2.6 4.2" opacity=".75" />
+            <path d="M27 45 29.6 26h4.8L37 45ZM28.6 35.5h6.8M29.2 30.2h5.6M28.2 26h7.6M30 22.2h4M32 18.6v3.4M24.5 45h15" />
+            <path d="M11 51.5c4-2.4 8-2.4 12 0s8 2.4 12 0 8-2.4 12 0 7 2.2 10 0" opacity=".7" />
+          </svg>
+        </div>
+        <p class="eyebrow">Anno Domini MCCLXXXVII</p>
+        <h1 class="loading__title">Tidewatch</h1>
+        <p id="loading-status" class="loading__status">Charting the headland…</p>
+        <div class="loading__bar" aria-hidden="true"><span id="loading-bar"></span></div>
+        <p class="loading__tip">The lamps along the cliffs are being lit.</p>
+      </div>
+    </div>
+
+    <!-- Title screen -->
+    <div id="intro" class="overlay intro is-hidden" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="intro__shade" aria-hidden="true"></div>
+      <div class="intro__content">
+        <div class="intro__crest" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="32" r="30" opacity=".5" />
+            <circle cx="32" cy="32" r="26.4" opacity=".22" />
+            <path d="M32 9v5M21 12.5l2.6 4.2M43 12.5l-2.6 4.2" opacity=".75" />
+            <path d="M27 45 29.6 26h4.8L37 45Z" />
+            <path d="M28.6 35.5h6.8M29.2 30.2h5.6" opacity=".8" />
+            <path d="M28.2 26h7.6M30 22.2h4M32 18.6v3.4" />
+            <path d="M24.5 45h15" />
+            <path d="M11 51.5c4-2.4 8-2.4 12 0s8 2.4 12 0 8-2.4 12 0 7 2.2 10 0" opacity=".7" />
+          </svg>
+        </div>
+        <p class="intro__kicker">Anno Domini MCCLXXXVII &nbsp;·&nbsp; The Western March</p>
+        <h1 id="intro-title" class="intro__title">Tidewatch</h1>
+        <p class="intro__sub">The cliffside fortress above the endless sea</p>
+        <p class="intro__blurb">
+          Five wardfires have gone dark along the headland. Walk the old fortress, wander the sea meadow and wake its braziers — before night settles over the water.
+        </p>
+        <div class="intro__actions">
+          <button id="btn-start" class="btn btn--primary btn--start" type="button" disabled aria-disabled="true">Start</button>
+          <span id="start-meta" class="intro__meta">Charting the headland…</span>
+        </div>
+        <div class="intro__controls" aria-hidden="true">
+          <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk the cliffs</span></div>
+          <div><span class="keys"><kbd>Mouse</kbd></span><span>Look around</span></div>
+          <div><span class="keys"><kbd>E</kbd></span><span>Kindle a wardfire</span></div>
+          <div><span class="keys"><kbd>H</kbd></span><span>Field guide</span></div>
+        </div>
+        <p class="intro__touch">Left thumb to walk &nbsp;·&nbsp; Right thumb to look &nbsp;·&nbsp; Tap the prompt to kindle</p>
+        <p class="intro__foot">A quiet exploration — no timers, no fail state. Best with headphones.</p>
+      </div>
+      <p class="intro__credit">A small procedural world · Mountains, sea &amp; stone built in Three.js</p>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="overlay overlay--dim pause is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="card card--pause">
+        <p class="eyebrow">The cliffs wait</p>
+        <h2 id="pause-title" class="card__title">Paused</h2>
+        <p class="card__text" id="pause-text">The cursor has been released. Resume whenever you are ready — the tide keeps its own time.</p>
+        <p class="pause__stats" id="pause-stats"></p>
+        <div class="card__actions">
+          <button id="btn-resume" class="btn btn--primary" type="button">Resume exploring</button>
+          <button id="btn-guide-pause" class="btn btn--ghost" type="button">Field guide</button>
+        </div>
+        <p class="card__hint">Tip: <kbd>Esc</kbd> releases the mouse at any time · <kbd>M</kbd> toggles sound</p>
+      </div>
+    </div>
+
+    <!-- Field guide -->
+    <div id="guide" class="overlay overlay--dim guide is-hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="card card--guide">
+        <div class="guide__head">
+          <div>
+            <p class="eyebrow">Keeper's notes</p>
+            <h2 id="guide-title" class="card__title">Field guide</h2>
+          </div>
+          <button class="icon-btn js-guide-close" type="button" aria-label="Close field guide" title="Close">✕</button>
+        </div>
+        <div class="guide__body">
+          <section class="guide__section">
+            <h3><span class="guide__num">I</span> The wardfires</h3>
+            <p>Five ancient braziers guard Tidewatch. Their beacons rise as pale gold pillars wherever a fire is waiting. Stand close and press <kbd>E</kbd> — or tap the prompt — to kindle one. Every flame adds a little light to the headland.</p>
+            <ul class="guide__flames">
+              <li><b>Wayfarer's Rest</b> — beside the old approach trail</li>
+              <li><b>Courtyard Hearth</b> — inside the gatehouse</li>
+              <li><b>West Walk</b> — outside the western curtain wall</li>
+              <li><b>Seaward Watch</b> — in the eastern meadow</li>
+              <li><b>Lantern Point</b> — on the path up to the lighthouse</li>
+            </ul>
+          </section>
+          <section class="guide__section">
+            <h3><span class="guide__num">II</span> Walking the cliffs</h3>
+            <div class="guide__keys">
+              <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Walk</span></div>
+              <div><span class="keys"><kbd>Mouse</kbd></span><span>Look around</span></div>
+              <div><span class="keys"><kbd>Shift</kbd></span><span>Sprint</span></div>
+              <div><span class="keys"><kbd>Space</kbd></span><span>Jump</span></div>
+              <div><span class="keys"><kbd>E</kbd></span><span>Kindle a wardfire</span></div>
+              <div><span class="keys"><kbd>Esc</kbd></span><span>Release the cursor / pause</span></div>
+            </div>
+            <p class="guide__note">Touch screens: drag the left thumb-pad to walk, drag anywhere on the view to look, and tap <b>Jump</b> or the gold prompt. You cannot fall from the cliffs or into the sea.</p>
+          </section>
+          <section class="guide__section">
+            <h3><span class="guide__num">III</span> Reading the sky</h3>
+            <p>The <b>Heavens</b> panel changes hour and weather at any moment. Try a storm at dusk, or fog at first light. Shortcuts: <kbd>1</kbd>–<kbd>4</kbd> choose morning, afternoon, evening and night; <kbd>5</kbd>–<kbd>9</kbd> choose clear, cloudy, rain, storm and fog. <kbd>T</kbd> starts a slow automatic day cycle.</p>
+            <p>Discover the keep, great hall, clock tower, lighthouse and the seaward headland to fill your journal. When all five wardfires burn, the clock tower’s lamp wakes fully.</p>
+          </section>
+        </div>
+        <div class="card__actions card__actions--guide">
+          <button class="btn btn--primary js-guide-close" type="button">Back to the cliffs</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fatal" class="overlay overlay--solid fatal is-hidden" role="alert">
+      <div class="loading__inner">
+        <p class="eyebrow">The mist is too thick</p>
+        <h1 class="loading__title">Tidewatch could not start</h1>
+        <p id="fatal-text" class="loading__status">This browser may not support WebGL.</p>
+        <p class="loading__tip">Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration enabled.</p>
+      </div>
+    </div>
+
+  </body>
+</html>
